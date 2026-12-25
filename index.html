@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="ja" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="競馬予想と振り返りの一覧">
+<title>uma-yosou 予想・振り返り</title>
+<style>
+  /* ====== Design tokens (Linear/Vercel-inspired) ====== */
+  :root {
+    color-scheme: light dark;
+
+    --bg: #fafafa;
+    --bg-elevated: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f4f4f5;
+    --surface-3: #ececef;
+    --surface-hover: #f0f0f2;
+
+    --text: #09090b;
+    --text-2: #3f3f46;
+    --text-muted: #71717a;
+    --text-faint: #a1a1aa;
+
+    --border: #e4e4e7;
+    --border-strong: #d4d4d8;
+    --border-faint: #f0f0f2;
+
+    --accent: #5b5bd6;
+    --accent-hover: #4f4fb0;
+    --accent-soft: #ebebfa;
+    --accent-ring: rgba(91, 91, 214, .35);
+
+    --success: #16a34a;
+    --success-soft: #dcfce7;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --mark: #ca8a04;
+    --mark-soft: #fef9c3;
+
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --radius-pill: 999px;
+
+    --shadow-xs: 0 1px 0 rgba(9, 9, 11, .04);
+    --shadow-sm: 0 1px 2px rgba(9, 9, 11, .06), 0 1px 1px rgba(9, 9, 11, .04);
+    --shadow: 0 2px 4px rgba(9, 9, 11, .04), 0 4px 12px rgba(9, 9, 11, .06);
+    --shadow-glow: 0 0 0 4px var(--accent-ring);
+
+    --maxw: 1200px;
+    --maxw-wide: 1400px;
+    --maxw-prose: 72ch;
+
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    --dur: 160ms;
+
+    --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] {
+      --bg: #0a0a0a;
+      --bg-elevated: #111113;
+      --surface: #111113;
+      --surface-2: #18181b;
+      --surface-3: #1f1f23;
+      --surface-hover: #1a1a1d;
+
+      --text: #fafafa;
+      --text-2: #d4d4d8;
+      --text-muted: #a1a1aa;
+      --text-faint: #71717a;
+
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --border-faint: #1f1f23;
+
+      --accent: #8b8bff;
+      --accent-hover: #a5a5ff;
+      --accent-soft: #1c1c4a;
+      --accent-ring: rgba(139, 139, 255, .3);
+
+      --success: #4ade80;
+      --success-soft: #052e16;
+      --warn: #fbbf24;
+      --warn-soft: #422006;
+      --danger: #f87171;
+      --danger-soft: #450a0a;
+      --mark: #facc15;
+      --mark-soft: #422006;
+
+      --shadow-xs: 0 1px 0 rgba(0, 0, 0, .3);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3), 0 1px 1px rgba(0, 0, 0, .2);
+      --shadow: 0 2px 4px rgba(0, 0, 0, .25), 0 4px 12px rgba(0, 0, 0, .35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0a0a0a;
+    --bg-elevated: #111113;
+    --surface: #111113;
+    --surface-2: #18181b;
+    --surface-3: #1f1f23;
+    --surface-hover: #1a1a1d;
+
+    --text: #fafafa;
+    --text-2: #d4d4d8;
+    --text-muted: #a1a1aa;
+    --text-faint: #71717a;
+
+    --border: #27272a;
+    --border-strong: #3f3f46;
+    --border-faint: #1f1f23;
+
+    --accent: #8b8bff;
+    --accent-hover: #a5a5ff;
+    --accent-soft: #1c1c4a;
+    --accent-ring: rgba(139, 139, 255, .3);
+
+    --success: #4ade80;
+    --success-soft: #052e16;
+    --warn: #fbbf24;
+    --warn-soft: #422006;
+    --danger: #f87171;
+    --danger-soft: #450a0a;
+    --mark: #facc15;
+    --mark-soft: #422006;
+
+    --shadow-xs: 0 1px 0 rgba(0, 0, 0, .3);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3), 0 1px 1px rgba(0, 0, 0, .2);
+    --shadow: 0 2px 4px rgba(0, 0, 0, .25), 0 4px 12px rgba(0, 0, 0, .35);
+  }
+
+  /* ====== Reset & base ====== */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.6;
+    font-size: 15px;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    min-height: 100vh;
+  }
+
+  /* ====== Layout ====== */
+  main {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 72px 56px 128px;
+  }
+  main.wide { max-width: var(--maxw-wide); }
+  /* PC 本文 (h2/h3/p/ul/ol) は読みやすい幅 (72ch) で左寄せ、
+     データ系 (.card/.grid/.table-wrap/.callout/.tabs-container/details) は full-width */
+  main > h1,
+  main > header.doc-head,
+  main > h2,
+  main > h3,
+  main > h4,
+  main > p,
+  main > ul,
+  main > ol,
+  main > hr {
+    max-width: var(--maxw-prose);
+  }
+  @media (max-width: 1024px) {
+    main { padding: 56px 32px 96px; }
+    main > h1, main > header.doc-head, main > h2, main > h3,
+    main > h4, main > p, main > ul, main > ol, main > hr {
+      max-width: none;
+    }
+  }
+  @media (max-width: 640px) {
+    main { padding: 40px 20px 80px; }
+    body { font-size: 14.5px; }
+  }
+
+  /* ====== Typography ====== */
+  h1, h2, h3, h4 {
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  h1 {
+    font-size: clamp(1.875rem, 4vw, 2.375rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin: 0 0 4px;
+  }
+  h2 {
+    font-size: 1.375rem;
+    margin: 56px 0 16px;
+    padding-bottom: 0;
+    position: relative;
+  }
+  h2::before {
+    content: "";
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 2px;
+    margin-bottom: 14px;
+    opacity: .9;
+  }
+  h3 {
+    font-size: 1.0625rem;
+    margin: 24px 0 8px;
+  }
+  h4 {
+    font-size: 0.8125rem;
+    margin: 16px 0 8px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+  p { margin: 0 0 14px; color: var(--text-2); }
+  p strong { color: var(--text); font-weight: 600; }
+  ul, ol { color: var(--text-2); padding-left: 1.5em; }
+  ul li, ol li { margin: 4px 0; }
+  ul li strong, ol li strong { color: var(--text); font-weight: 600; }
+  a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  a:hover {
+    color: var(--accent-hover);
+    border-bottom-color: var(--accent);
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 1px 6px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-faint);
+    font-variant-ligatures: none;
+  }
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px 0;
+  }
+  strong { color: var(--text); font-weight: 600; }
+
+  /* ====== Header / meta ====== */
+  header.doc-head {
+    margin-bottom: 48px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  header.doc-head .subtitle {
+    color: var(--text-muted);
+    font-size: 1rem;
+    margin-top: 8px;
+    font-weight: 400;
+  }
+  header.doc-head .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    margin-top: 20px;
+  }
+  header.doc-head .meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-faint);
+    border-radius: var(--radius-pill);
+    font-variant-numeric: tabular-nums;
+  }
+  header.doc-head .meta code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* ====== Card ====== */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin: 16px 0;
+    transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+  }
+  .card:hover { border-color: var(--border-strong); }
+  .card.compact { padding: 16px 18px; }
+  .card > :first-child { margin-top: 0; }
+  .card > :last-child { margin-bottom: 0; }
+
+  .card.stat {
+    text-align: left;
+    padding: 20px 22px;
+  }
+  .card.stat .value {
+    font-size: 1.875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+  .card.stat .label {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+  .card.stat .delta {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .card.stat .delta.plus { color: var(--success); }
+  .card.stat .delta.minus { color: var(--danger); }
+  .card.stat.danger .value { color: var(--danger); }
+  .card.stat.success .value { color: var(--success); }
+
+  /* ====== Grid ====== */
+  .grid { display: grid; gap: 12px; }
+  .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 900px) {
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* ====== Badge ====== */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border-faint);
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+  }
+  .badge-honmei  { background: var(--danger-soft);  color: var(--danger);  border-color: color-mix(in srgb, var(--danger) 25%, transparent); }
+  .badge-taikou  { background: var(--accent-soft);  color: var(--accent);  border-color: color-mix(in srgb, var(--accent) 25%, transparent); }
+  .badge-tanaana { background: var(--mark-soft);    color: var(--warn);    border-color: color-mix(in srgb, var(--warn) 25%, transparent); }
+  .badge-renka   { background: var(--success-soft); color: var(--success); border-color: color-mix(in srgb, var(--success) 25%, transparent); }
+  .badge-osae    { background: var(--success-soft); color: var(--success); border-color: color-mix(in srgb, var(--success) 25%, transparent); opacity: 0.85; }
+  .badge-ana     { background: var(--mark-soft);    color: var(--warn);    border-color: color-mix(in srgb, var(--warn) 25%, transparent); }
+  .badge-keshi   { background: var(--surface-2);    color: var(--text-muted); border-color: var(--border); }
+  .badge-mu      { background: var(--surface-2);    color: var(--text-muted); border-color: var(--border); }
+  .badge-info    { background: var(--accent-soft);  color: var(--accent);  border-color: color-mix(in srgb, var(--accent) 25%, transparent); }
+  .badge-warn    { background: var(--warn-soft);    color: var(--warn);    border-color: color-mix(in srgb, var(--warn) 25%, transparent); }
+  .badge-success { background: var(--success-soft); color: var(--success); border-color: color-mix(in srgb, var(--success) 25%, transparent); }
+  .badge-danger  { background: var(--danger-soft);  color: var(--danger);  border-color: color-mix(in srgb, var(--danger) 25%, transparent); }
+  .mark-icon { font-size: 1em; line-height: 1; }
+
+  /* ====== Table ====== */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 16px 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  th, td {
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-faint);
+    color: var(--text-2);
+  }
+  th {
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  tbody tr { transition: background var(--dur) var(--ease); }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--surface-hover); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+  td strong { color: var(--text); }
+
+  tr.highlight-1 td { background: color-mix(in srgb, var(--danger-soft) 70%, transparent); }
+  tr.highlight-1:hover td { background: color-mix(in srgb, var(--danger-soft) 90%, transparent); }
+  tr.highlight-2 td { background: color-mix(in srgb, var(--accent-soft) 70%, transparent); }
+  tr.highlight-2:hover td { background: color-mix(in srgb, var(--accent-soft) 90%, transparent); }
+  tr.highlight-3 td { background: color-mix(in srgb, var(--mark-soft) 60%, transparent); }
+  tr.highlight-3:hover td { background: color-mix(in srgb, var(--mark-soft) 80%, transparent); }
+
+  /* ====== Callouts ====== */
+  .callout {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 14px 18px;
+    margin: 16px 0;
+    border-radius: var(--radius);
+  }
+  .callout-warn    { border-left-color: var(--warn);    background: color-mix(in srgb, var(--warn-soft) 30%, var(--surface)); }
+  .callout-danger  { border-left-color: var(--danger);  background: color-mix(in srgb, var(--danger-soft) 30%, var(--surface)); }
+  .callout-success { border-left-color: var(--success); background: color-mix(in srgb, var(--success-soft) 30%, var(--surface)); }
+  .callout > :first-child { margin-top: 0; }
+  .callout > :last-child { margin-bottom: 0; }
+  .callout strong { color: var(--text); }
+
+  /* ====== Details / collapsible ====== */
+  details {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0;
+    margin: 10px 0;
+    background: var(--surface);
+    transition: border-color var(--dur) var(--ease);
+  }
+  details:hover { border-color: var(--border-strong); }
+  details > summary {
+    padding: 12px 16px;
+    cursor: pointer;
+    font-weight: 500;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    user-select: none;
+    color: var(--text);
+    font-size: 0.9375rem;
+  }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid var(--text-muted);
+    border-bottom: 1.5px solid var(--text-muted);
+    transform: rotate(-45deg);
+    transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    flex: 0 0 auto;
+    margin-left: 2px;
+  }
+  details[open] > summary::before { transform: rotate(45deg); }
+  details > summary:hover { background: var(--surface-hover); }
+  details > summary:hover::before { border-color: var(--text); }
+  details > .details-body {
+    padding: 6px 18px 18px;
+    border-top: 1px solid var(--border-faint);
+    margin-top: 4px;
+  }
+
+  /* ====== Tabs ====== */
+  .tabs-container { margin: 16px 0; }
+  .tabs {
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tabs::-webkit-scrollbar { height: 0; }
+  .tabs button {
+    background: transparent;
+    border: none;
+    padding: 10px 14px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color var(--dur) var(--ease), border-bottom-color var(--dur) var(--ease);
+    white-space: nowrap;
+    font-weight: 500;
+    min-height: 44px;
+  }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-selected="true"] {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+  }
+  .tab-panel { padding: 20px 0 4px; }
+  .tab-panel[hidden] { display: none; }
+  .tab-panel > :first-child { margin-top: 0; }
+
+  /* ====== Copyable ====== */
+  .copyable-wrap { position: relative; margin: 14px 0; }
+  .copyable {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.65;
+    overflow-x: auto;
+    margin: 0;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-variant-ligatures: none;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px 10px;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    backdrop-filter: blur(4px);
+  }
+  .copyable-wrap:hover .copy-btn,
+  .copy-btn:focus-visible { opacity: 1; }
+  .copy-btn:hover { color: var(--text); border-color: var(--border-strong); }
+  .copy-btn.copied { color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, var(--border)); }
+  @media (hover: none) {
+    .copy-btn { opacity: 1; }
+  }
+
+  /* ====== Confidence bar ====== */
+  .bar {
+    display: inline-block;
+    width: 100px;
+    height: 6px;
+    background: var(--surface-2);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    vertical-align: middle;
+    margin-left: 8px;
+    border: 1px solid var(--border-faint);
+  }
+  .bar > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    border-radius: var(--radius-pill);
+    transition: width 400ms var(--ease);
+  }
+
+  /* ====== Utilities ====== */
+  .muted { color: var(--text-muted); }
+  .small { font-size: 0.8125rem; }
+  .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
+  .right { text-align: right; }
+  .center { text-align: center; }
+  .stack > * + * { margin-top: 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  /* ====== Focus ====== */
+  :focus { outline: none; }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+  button:focus-visible,
+  a:focus-visible,
+  summary:focus-visible {
+    box-shadow: var(--shadow-glow);
+    outline: none;
+  }
+
+  /* ====== Theme toggle ====== */
+  .theme-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 100;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+    backdrop-filter: blur(6px);
+  }
+  .theme-toggle:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background: var(--surface);
+  }
+  .theme-toggle svg { width: 16px; height: 16px; }
+  .theme-toggle .sun { display: none; }
+  .theme-toggle .moon { display: inline-block; }
+  :root[data-theme="dark"] .theme-toggle .sun { display: inline-block; }
+  :root[data-theme="dark"] .theme-toggle .moon { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] .theme-toggle .sun { display: inline-block; }
+    :root[data-theme="auto"] .theme-toggle .moon { display: none; }
+  }
+  @media (max-width: 640px) {
+    .theme-toggle { top: 12px; right: 12px; width: 40px; height: 40px; }
+  }
+
+  /* ====== Reduced motion ====== */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* ====== Selection ====== */
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 25%, transparent);
+    color: var(--text);
+  }
+
+  /* ====== Print ====== */
+  @media print {
+    :root, :root[data-theme="dark"] {
+      --bg: #fff; --bg-elevated: #fff;
+      --surface: #fff; --surface-2: #f7f7f8; --surface-3: #efeff1; --surface-hover: #f7f7f8;
+      --text: #000; --text-2: #1a1a1a; --text-muted: #555; --text-faint: #777;
+      --border: #d4d4d8; --border-strong: #a1a1aa; --border-faint: #e4e4e7;
+      --shadow: none; --shadow-sm: none; --shadow-xs: none;
+    }
+    body { font-size: 10.5pt; background: #fff; }
+    main { padding: 0; max-width: none; }
+    .theme-toggle, .copy-btn { display: none !important; }
+    .tabs button[aria-selected="false"] { display: none; }
+    .tabs { border: none; }
+    details:not([open]) > summary + * { display: none; }
+    details, details[open] > summary { background: transparent; }
+    details > summary::before { display: none; }
+    details[open] > .details-body { display: block !important; }
+    .card, .callout, .table-wrap { break-inside: avoid; box-shadow: none; }
+    h2 { break-after: avoid; margin-top: 24pt; }
+    h2::before { display: none; }
+    a { color: #000; border-bottom: none; }
+    .badge { border-width: 1pt; }
+  }
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" type="button" aria-label="テーマを切り替え" title="テーマ切替">
+  <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+</button>
+
+<main>
+
+<header class="doc-head">
+  <h1>uma-yosou 予想・振り返り</h1>
+  <div class="subtitle">data/store の予想と振り返り（新しい順）</div>
+  <div class="meta"><span>🏇 91 レース</span><span>🕒 2026-12-25 12:12 更新</span></div>
+</header>
+
+<h2>◎の成績</h2><div class="table-wrap"><table><thead><tr><th>結果の出たレース</th><th>◎1着</th><th>◎3着内</th></tr></thead><tbody><tr><td>89</td><td>21（24%）</td><td>46（52%）</td></tr></tbody></table></div><h2>買い方ごとの収支</h2><div class="table-wrap"><table><thead><tr><th>買い方</th><th>種別</th><th>レース</th><th>投資</th><th>払戻</th><th>回収率</th><th>収支</th></tr></thead><tbody><tr><td>単勝◎+3連複</td><td>実戦</td><td>2（的中 1）</td><td>¥5,200</td><td>¥950</td><td>18%</td><td><span class="badge badge-danger">−¥4,250</span></td></tr><tr><td>単勝◎+3連複</td><td>試算</td><td>85（的中 28）</td><td>¥162,700</td><td>¥230,780</td><td>142%</td><td><span class="badge badge-success">+¥68,080</span></td></tr><tr><td>通常版・旧構成</td><td>旧・凍結</td><td>74</td><td>¥123,100</td><td>¥160,025</td><td>130%</td><td><span class="badge badge-success">+¥36,925</span></td></tr><tr><td>パターンA</td><td>旧・凍結</td><td>58</td><td>¥585,700</td><td>¥773,520</td><td>132%</td><td><span class="badge badge-success">+¥187,820</span></td></tr><tr><td>パターンB</td><td>旧・凍結</td><td>58</td><td>¥576,050</td><td>¥501,010</td><td>87%</td><td><span class="badge badge-danger">−¥75,040</span></td></tr></tbody></table></div><h2>レース一覧</h2><div class="table-wrap"><table><thead><tr><th>日付</th><th>レース</th><th>場</th><th>本命</th><th>結果</th><th>収支</th></tr></thead><tbody><tr><td>2026-12-27</td><td><a href="races/202606050811.html">有馬記念（G1）</a></td><td>中山11R</td><td>◎2 ダノンデサイル</td><td><span class="badge badge-info">結果待ち</span></td><td>-</td></tr><tr><td>2026-12-26</td><td><a href="races/202606050711.html">ホープフルＳ（G1）</a></td><td>中山11R</td><td>◎4 ショウナンガレオン</td><td><span class="badge badge-info">結果待ち</span></td><td>-</td></tr><tr><td>2026-12-20</td><td><a href="races/202609050611.html">朝日杯FS（G1）</a></td><td>阪神11R</td><td>◎11 ブラッドバローズ</td><td>◎13着<br><small>1着 13 シェフザーデ</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>実戦</small></td></tr><tr><td>2026-12-19</td><td><a href="races/202606050511.html">ターコイズステークス（G3）</a></td><td>中山11R</td><td>◎12 ジョイフルニュース</td><td>◎1着<br><small>1着 12 ジョイフルニュース</small></td><td><span class="badge badge-danger">−¥1,650</span> <small>実戦</small></td></tr><tr><td>2026-12-13</td><td><a href="races/202609050411.html">阪神ＪＦ（G1）</a></td><td>阪神11R</td><td>◎9 プルヴィナル</td><td>◎3着<br><small>1着 1 ジーティーマイカ</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>試算</small></td></tr><tr><td>2026-12-13</td><td><a href="races/202606050411.html">カペラＳ（G3）</a></td><td>中山11R</td><td>◎3 ドラゴンウェルズ</td><td>◎13着<br><small>1着 10 エコロレーヴ</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>試算</small></td></tr><tr><td>2026-12-12</td><td><a href="races/202607040311.html">中日新聞杯（G3）</a></td><td>中京11R</td><td>◎5 アスクセクシーモア</td><td>◎6着<br><small>1着 12 ライヒスアドラー</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>試算</small></td></tr><tr><td>2026-12-12</td><td><a href="races/202609050311.html">リゲルＳ（L）</a></td><td>阪神11R</td><td>◎4 スマートワイス</td><td>◎7着<br><small>1着 10 ヤマニンサンパ</small></td><td><span class="badge badge-success">+¥13,340</span> <small>試算</small></td></tr><tr><td>2026-12-06</td><td><a href="races/202607040211.html">チャンピオンズＣ（G1）</a></td><td>中京11R</td><td>◎11 ミッキーファイト</td><td>◎1着<br><small>1着 11 ミッキーファイト</small></td><td><span class="badge badge-danger">−¥2,000</span> <small>試算</small></td></tr><tr><td>2026-12-05</td><td><a href="races/202606050111.html">ステイヤーズＳ（G2）</a></td><td>中山11R</td><td>◎13 ホーエリート</td><td>◎4着<br><small>1着 9 ローシャムパーク</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>試算</small></td></tr><tr><td>2026-11-29</td><td><a href="races/202608050812.html">京阪杯（G3）</a></td><td>京都12R</td><td>◎18 エーティーマクフィ</td><td>◎9着<br><small>1着 5 レイピア</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>試算</small></td></tr><tr><td>2026-11-29</td><td><a href="races/202605050812.html">ジャパンＣ（G1）</a></td><td>東京12R</td><td>◎9 カランダガン</td><td>◎2着<br><small>1着 8 オンブズマン</small></td><td><span class="badge badge-danger">−¥1,580</span> <small>試算</small></td></tr><tr><td>2026-11-28</td><td><a href="races/202608050711.html">京都２歳Ｓ（G3）</a></td><td>京都11R</td><td>◎10 ドラゴンバルド</td><td>◎7着<br><small>1着 6 ゴールデンプロミス</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>試算</small></td></tr><tr><td>2026-11-22</td><td><a href="races/202608050611.html">マイルＣＳ（G1）</a></td><td>京都11R</td><td>◎2 エンブロイダリー</td><td>◎2着<br><small>1着 1 エルデナリ</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>試算</small></td></tr><tr><td>2026-11-21</td><td><a href="races/202603030511.html">福島記念（G3）</a></td><td>福島11R</td><td>◎13 マリアイリダータ</td><td>◎1着<br><small>1着 13 マリアイリダータ</small></td><td><span class="badge badge-danger">−¥950</span> <small>試算</small></td></tr><tr><td>2026-11-15</td><td><a href="races/202608050411.html">エリザベス女王杯（G1）</a></td><td>京都11R</td><td>◎7 カムニャック</td><td>◎2着<br><small>1着 15 ラフターラインズ</small></td><td><span class="badge badge-success">+¥3,110</span> <small>試算</small></td></tr><tr><td>2026-11-15</td><td><a href="races/202605050411.html">オーロＣ（L）</a></td><td>東京11R</td><td>◎5 マイネルチケット</td><td>◎8着<br><small>1着 15 エコロアルバ</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>試算</small></td></tr><tr><td>2026-11-14</td><td><a href="races/202605050311.html">武蔵野Ｓ（G3）</a></td><td>東京11R</td><td>◎6 ドンインザムード</td><td>◎15着<br><small>1着 15 ルヴァレドクール</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>試算</small></td></tr><tr><td>2026-11-08</td><td><a href="races/202608050211.html">みやこＳ（G3）</a></td><td>京都11R</td><td>◎11 ロードクロンヌ</td><td>◎1着<br><small>1着 11 ロードクロンヌ</small></td><td><span class="badge badge-danger">−¥350</span> <small>試算</small></td></tr><tr><td>2026-11-08</td><td><a href="races/202605050211.html">アルゼンチン共和国杯（G2）</a></td><td>東京11R</td><td>◎7 ファイアンクランツ</td><td>◎8着<br><small>1着 6 ファミリータイム</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>試算</small></td></tr><tr><td>2026-11-07</td><td><a href="races/202605050111.html">京王杯２歳ステークス（G2）</a></td><td>東京11R</td><td>◎9 ブルージェイ</td><td>◎1着<br><small>1着 9 ブルージェイ</small></td><td><span class="badge badge-success">+¥1,990</span> <small>試算</small></td></tr><tr><td>2026-11-01</td><td><a href="races/202605041111.html">天皇賞（秋）（G1）</a></td><td>東京11R</td><td>◎7 マスカレードボール</td><td>◎11着<br><small>1着 17 ダノンデサイル</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>試算</small></td></tr><tr><td>2026-10-31</td><td><a href="races/202608041011.html">ファンタジーＳ（G3）</a></td><td>京都11R</td><td>◎10 フェリチタ</td><td>◎2着<br><small>1着 4 ニクスルーナ</small></td><td><span class="badge badge-success">+¥85,420</span> <small>試算</small></td></tr><tr><td>2026-10-25</td><td><a href="races/202608040911.html">菊花賞（G1）</a></td><td>京都11R</td><td>◎8 ロブチェン</td><td>◎14着<br><small>1着 9 ゴーイントゥスカイ</small></td><td><span class="badge badge-danger">−¥2,000</span> <small>試算</small></td></tr><tr><td>2026-10-24</td><td><a href="races/202605040811.html">アルテミスＳ（G3）</a></td><td>東京11R</td><td>◎5 シティオブドリーム</td><td>◎3着<br><small>1着 9 プルヴィナル</small></td><td><span class="badge badge-danger">−¥2,500</span> <small>試算</small></td></tr><tr><td>2026-10-18</td><td><a href="races/202608040711.html">秋華賞（G1）</a></td><td>京都11R</td><td>◎8 モンローウォーク</td><td>◎1着<br><small>1着 8 モンローウォーク</small></td><td><span class="badge badge-danger">−¥2,000</span> <small>試算</small></td></tr><tr><td>2026-10-12</td><td><a href="races/202605040511.html">オクトーバーＳ（L）</a></td><td>東京11R</td><td>◎2 アスクセクシーモア</td><td>◎1着<br><small>1着 2 アスクセクシーモア</small></td><td><span class="badge badge-danger">−¥900</span> <small>試算</small></td></tr><tr><td>2026-10-10</td><td><a href="races/202605040311.html">サウジアラビアＲＣ（G3）</a></td><td>東京11R</td><td>◎5 フィリオソラーレ</td><td>◎3着<br><small>1着 4 アゴルディーノ</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-10-04</td><td><a href="races/202605040211.html">毎日王冠（G2）</a></td><td>東京11R</td><td>◎1 セイウンハーデス</td><td>◎1着<br><small>1着 1 セイウンハーデス</small></td><td><span class="badge badge-success">+¥3,000</span> <small>試算</small></td></tr><tr><td>2026-10-04</td><td><a href="races/202608040211.html">京都大賞典（G2）</a></td><td>京都11R</td><td>◎3 ディープモンスター</td><td>◎4着<br><small>1着 12 エコロディノス</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>試算</small></td></tr><tr><td>2026-09-27</td><td><a href="races/202606040911.html">スプリンターズS（G1）</a></td><td>中山11R</td><td>◎14 ウインカーネリアン</td><td>◎6着<br><small>1着 16 ピューロマジック</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>試算</small></td></tr><tr><td>2026-09-27</td><td><a href="races/202609040911.html">ポートアイランドS（L）</a></td><td>阪神11R</td><td>◎10 サブマリーナ</td><td>◎5着<br><small>1着 1 ダノンセンチュリー</small></td><td><span class="badge badge-danger">−¥2,500</span> <small>試算</small></td></tr><tr><td>2026-09-26</td><td><a href="races/202609040811.html">シリウスＳ（G3）</a></td><td>阪神11R</td><td>◎6 ギュルヴィ</td><td>◎5着<br><small>1着 11 ヴァルツァーシャル</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>試算</small></td></tr><tr><td>2026-09-21</td><td><a href="races/202609040711.html">神戸新聞杯（G2）</a></td><td>阪神11R</td><td>◎1 ロブチェン</td><td>◎1着<br><small>1着 1 ロブチェン</small></td><td><span class="badge badge-danger">−¥1,000</span> <small>試算</small></td></tr><tr><td>2026-09-20</td><td><a href="races/202606040611.html">オールカマー（G2）</a></td><td>中山11R</td><td>◎7 レガレイラ</td><td>◎4着<br><small>1着 8 メイショウゲキリン</small></td><td><span class="badge badge-danger">−¥2,000</span> <small>試算</small></td></tr><tr><td>2026-09-13</td><td><a href="races/202606040411.html">セントライト記念（G2）</a></td><td>中山11R</td><td>◎10 バステール</td><td>◎13着<br><small>1着 7 ジャスティンシカゴ</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>試算</small></td></tr><tr><td>2026-09-13</td><td><a href="races/202609040411.html">ローズＳ（G2）</a></td><td>阪神11R</td><td>◎10 スウィートハピネス</td><td>◎7着<br><small>1着 7 モンローウォーク</small></td><td><span class="badge badge-danger">−¥2,000</span> <small>試算</small></td></tr><tr><td>2026-09-12</td><td><a href="races/202609040311.html">チャレンジC（G3）</a></td><td>阪神11R</td><td>◎15 ジョバンニ</td><td>◎1着<br><small>1着 15 ジョバンニ</small></td><td><span class="badge badge-success">+¥950</span> <small>試算</small></td></tr><tr><td>2026-09-05</td><td><a href="races/202606040111.html">京成杯ＡＨ（G3）</a></td><td>中山11R</td><td>◎9 レザベーション</td><td>◎11着<br><small>1着 8 ピコローズ</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>試算</small></td></tr><tr><td>2026-09-05</td><td><a href="races/202609040111.html">エニフＳ（L）</a></td><td>阪神11R</td><td>◎10 ルークススペイ</td><td>◎4着<br><small>1着 4 ゴッドブルービー</small></td><td><span class="badge badge-danger">−¥2,000</span> <small>試算</small></td></tr><tr><td>2026-09-05</td><td><a href="races/202601020511.html">札幌２歳Ｓ（G3）</a></td><td>札幌11R</td><td>◎2 ショウナンガレオン</td><td>◎1着<br><small>1着 2 ショウナンガレオン</small></td><td><span class="badge badge-danger">−¥1,000</span> <small>試算</small></td></tr><tr><td>2026-07-19</td><td><a href="races/202610020811.html">小倉記念（G3）</a></td><td>小倉11R</td><td>◎17 ジョバンニ</td><td>◎2着<br><small>1着 1 ゼンダンハヤブサ</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>試算</small></td></tr><tr><td>2026-07-12</td><td><a href="races/202603020611.html">七夕賞（G3）</a></td><td>福島11R</td><td>◎4 カラマティアノス</td><td>◎7着<br><small>1着 11 アスクナイスショー</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>試算</small></td></tr><tr><td>2026-06-07</td><td><a href="races/202605030211.html">安田記念（G1）</a></td><td>東京11R</td><td>◎14 ガイアフォース</td><td>◎2着<br><small>1着 4 シックスペンス</small></td><td>-</td></tr><tr><td>2026-06-06</td><td><a href="races/202609030111.html">垂水Ｓ（条件）</a></td><td>阪神11R</td><td>◎1 ミュージシャン</td><td>◎2着<br><small>1着 2 ジーティーダーリン</small></td><td>-</td></tr><tr><td>2026-05-31</td><td><a href="races/202605021212.html">目黒記念（G2）</a></td><td>東京12R</td><td>◎6 ウィクトルウェルス</td><td>◎2着<br><small>1着 4 ファイアンクランツ</small></td><td><span class="badge badge-danger">−¥720</span> <small>試算</small></td></tr><tr><td>2026-05-31</td><td><a href="races/202605021211.html">日本ダービー（G1）</a></td><td>東京11R</td><td>◎17 ロブチェン</td><td>◎1着<br><small>1着 17 ロブチェン</small></td><td><span class="badge badge-success">+¥13,030</span> <small>試算</small></td></tr><tr><td>2026-05-30</td><td><a href="races/202608031111.html">葵Ｓ（G3）</a></td><td>京都11R</td><td>◎5 エイシンディード</td><td>◎6着<br><small>1着 2 デアヴェローチェ</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-05-24</td><td><a href="races/202605021011.html">優駿牝馬（G1）</a></td><td>東京11R</td><td>◎10 スターアニス</td><td>◎12着<br><small>1着 16 ジュウリョクピエロ</small></td><td><span class="badge badge-danger">−¥2,600</span> <small>試算</small></td></tr><tr><td>2026-05-23</td><td><a href="races/202608030911.html">平安ステークス（G3）</a></td><td>京都11R</td><td>◎7 ゼットリアン</td><td>◎9着<br><small>1着 14 ロードクロンヌ</small></td><td><span class="badge badge-danger">−¥2,000</span> <small>試算</small></td></tr><tr><td>2026-05-17</td><td><a href="races/202605020811.html">ヴィクトリアマイル（G1）</a></td><td>東京11R</td><td>◎8 カムニャック</td><td>◎2着<br><small>1着 12 エンブロイダリー</small></td><td><span class="badge badge-danger">−¥1,070</span> <small>試算</small></td></tr><tr><td>2026-05-16</td><td><a href="races/202604010511.html">新潟大賞典（G3）</a></td><td>新潟11R</td><td>◎6 ドゥラドーレス</td><td>◎4着<br><small>1着 3 グランディア</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-05-10</td><td><a href="races/202605020611.html">ＮＨＫマイルＣ（G1）</a></td><td>東京11R</td><td>◎16 アスクイキゴミ</td><td>◎2着<br><small>1着 17 ロデオドライブ</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-05-09</td><td><a href="races/202605020511.html">エプソムＣ（G3）</a></td><td>東京11R</td><td>◎11 トロヴァトーレ</td><td>◎1着<br><small>1着 11 トロヴァトーレ</small></td><td><span class="badge badge-success">+¥950</span> <small>試算</small></td></tr><tr><td>2026-05-03</td><td><a href="races/202608030411.html">天皇賞（春）（G1）</a></td><td>京都11R</td><td>◎3 アドマイヤテラ</td><td>◎3着<br><small>1着 7 クロワデュノール</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-05-02</td><td><a href="races/202605020311.html">京王杯スプリングＣ（G2）</a></td><td>東京11R</td><td>◎2 ダノンセンチュリー</td><td>◎9着<br><small>1着 16 ワールズエンド</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-05-02</td><td><a href="races/202608030311.html">ユニコーンステークス（G3）</a></td><td>京都11R</td><td>◎11 メルカントゥール</td><td>◎2着<br><small>1着 4 シルバーレシオ</small></td><td><span class="badge badge-danger">−¥240</span> <small>試算</small></td></tr><tr><td>2026-04-19</td><td><a href="races/202606030811.html">皐月賞（G1）</a></td><td>中山11R</td><td>◎4 ロブチェン</td><td>◎1着<br><small>1着 4 ロブチェン</small></td><td><span class="badge badge-success">+¥500</span> <small>試算</small></td></tr><tr><td>2026-04-19</td><td><a href="races/202603010411.html">福島牝馬Ｓ（G3）</a></td><td>福島11R</td><td>◎3 パラディレーヌ</td><td>◎8着<br><small>1着 13 コガネノソラ</small></td><td><span class="badge badge-danger">−¥1,100</span> <small>試算</small></td></tr><tr><td>2026-04-18</td><td><a href="races/202609020711.html">アンタレスステークス（G3）</a></td><td>阪神11R</td><td>◎8 サンデーファンデー</td><td>◎5着<br><small>1着 4 ムルソー</small></td><td><span class="badge badge-danger">−¥1,100</span> <small>試算</small></td></tr><tr><td>2026-04-12</td><td><a href="races/202609020611.html">桜花賞（G1）</a></td><td>阪神11R</td><td>◎15 スターアニス</td><td>◎1着<br><small>1着 15 スターアニス</small></td><td><span class="badge badge-success">+¥27,540</span> <small>試算</small></td></tr><tr><td>2026-04-05</td><td><a href="races/202609020411.html">大阪杯（G1）</a></td><td>阪神11R</td><td>◎15 クロワデュノール</td><td>◎1着<br><small>1着 15 クロワデュノール</small></td><td><span class="badge badge-success">+¥800</span> <small>試算</small></td></tr><tr><td>2026-04-04</td><td><a href="races/202606030311.html">ダービー卿CT（G3）</a></td><td>中山11R</td><td>◎8 ファーヴェント</td><td>◎3着<br><small>1着 11 スズハローム</small></td><td><span class="badge badge-danger">−¥1,100</span> <small>試算</small></td></tr><tr><td>2026-04-04</td><td><a href="races/202609020311.html">チャーチルダウンズＣ（G3）</a></td><td>阪神11R</td><td>◎6 サンダーストラック</td><td>◎12着<br><small>1着 14 アスクイキゴミ</small></td><td><span class="badge badge-danger">−¥1,100</span> <small>試算</small></td></tr><tr><td>2026-03-29</td><td><a href="races/202607010611.html">高松宮記念（G1）</a></td><td>中京11R</td><td>◎9 サトノレーヴ</td><td>◎1着<br><small>1着 9 サトノレーヴ</small></td><td><span class="badge badge-success">+¥250</span> <small>試算</small></td></tr><tr><td>2026-03-29</td><td><a href="races/202606030211.html">マーチＳ（G3）</a></td><td>中山11R</td><td>◎4 ブレイクフォース</td><td>◎3着<br><small>1着 15 サンデーファンデー</small></td><td><span class="badge badge-success">+¥16,860</span> <small>試算</small></td></tr><tr><td>2026-03-28</td><td><a href="races/202609020111.html">毎日杯（G3）</a></td><td>阪神11R</td><td>◎4 アルトラムス</td><td>◎1着<br><small>1着 4 アルトラムス</small></td><td><span class="badge badge-success">+¥520</span> <small>試算</small></td></tr><tr><td>2026-03-22</td><td><a href="races/202609011011.html">阪神大賞典（G2）</a></td><td>阪神11R</td><td>◎4 アクアヴァーナル</td><td>◎2着<br><small>1着 1 アドマイヤテラ</small></td><td><span class="badge badge-success">+¥40</span> <small>試算</small></td></tr><tr><td>2026-03-22</td><td><a href="races/202607010411.html">愛知杯（G3）</a></td><td>中京11R</td><td>◎16 ドロップオブライト</td><td>◎10着<br><small>1着 18 アイサンサン</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-03-21</td><td><a href="races/202606020711.html">フラワーＣ（G3）</a></td><td>中山11R</td><td>◎13 アメティスタ</td><td>◎4着<br><small>1着 10 スマートプリエール</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-03-15</td><td><a href="races/202607010211.html">金鯱賞（G2）</a></td><td>中京11R</td><td>◎2 ジューンテイク</td><td>◎4着<br><small>1着 9 シェイクユアハート</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-03-07</td><td><a href="races/202606020311.html">中山牝馬Ｓ（G3）</a></td><td>中山11R</td><td>◎14 ニシノティアモ</td><td>◎5着<br><small>1着 3 エセルフリーダ</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-03-01</td><td><a href="races/202606020211.html">中山記念（G2）</a></td><td>中山11R</td><td>◎5 レーベンスティール</td><td>◎1着<br><small>1着 5 レーベンスティール</small></td><td><span class="badge badge-success">+¥2,090</span> <small>試算</small></td></tr><tr><td>2026-02-28</td><td><a href="races/202606020111.html">オーシャンＳ（G3）</a></td><td>中山11R</td><td>◎5 ルガル</td><td>◎3着<br><small>1着 3 ペアポルックス</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-02-22</td><td><a href="races/202605010811.html">フェブラリーＳ（G1）</a></td><td>東京11R</td><td>◎14 ウィルソンテソーロ</td><td>◎2着<br><small>1着 12 コスタノヴァ</small></td><td><span class="badge badge-danger">−¥420</span> <small>試算</small></td></tr><tr><td>2026-02-22</td><td><a href="races/202610011011.html">小倉大賞典（G3）</a></td><td>小倉11R</td><td>◎12 センツブラッド</td><td>◎14着<br><small>1着 16 タガノデュード</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-02-21</td><td><a href="races/202605010711.html">ダイヤモンドＳ（G3）</a></td><td>東京11R</td><td>◎12 ホーエリート</td><td>◎5着<br><small>1着 13 スティンガーグラス</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-02-21</td><td><a href="races/202609010111.html">阪急杯（G3）</a></td><td>阪神11R</td><td>◎5 ドロップオブライト</td><td>◎3着<br><small>1着 1 ソンシ</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-02-15</td><td><a href="races/202605010611.html">共同通信杯（G3）</a></td><td>東京11R</td><td>◎6 ロブチェン</td><td>◎3着<br><small>1着 5 リアライズシリウス</small></td><td><span class="badge badge-danger">−¥50</span> <small>試算</small></td></tr><tr><td>2026-02-15</td><td><a href="races/202608020611.html">京都記念（G2）</a></td><td>京都11R</td><td>◎6 エリキング</td><td>◎2着<br><small>1着 12 ジューンテイク</small></td><td><span class="badge badge-danger">−¥2,000</span> <small>試算</small></td></tr><tr><td>2026-02-14</td><td><a href="races/202605010511.html">クイーンＣ（G3）</a></td><td>東京11R</td><td>◎9 ギャラボーグ</td><td>◎9着<br><small>1着 1 ドリームコア</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-02-10</td><td><a href="races/202605010411.html">東京新聞杯（G3）</a></td><td>東京11R</td><td>◎12 ウォーターリヒト</td><td>◎3着<br><small>1着 7 トロヴァトーレ</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-02-10</td><td><a href="races/202608020411.html">きさらぎ賞（G3）</a></td><td>京都11R</td><td>◎1 ゾロアストロ</td><td>◎1着<br><small>1着 1 ゾロアストロ</small></td><td><span class="badge badge-success">+¥1,680</span> <small>試算</small></td></tr><tr><td>2026-02-01</td><td><a href="races/202605010211.html">根岸Ｓ（G3）</a></td><td>東京11R</td><td>◎8 インユアパレス</td><td>◎9着<br><small>1着 2 ロードフォンス</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-02-01</td><td><a href="races/202608020211.html">シルクロードＳ（G3）</a></td><td>京都11R</td><td>◎12 エーティーマクフィ</td><td>◎8着<br><small>1着 14 フィオライア</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-01-24</td><td><a href="races/202610010111.html">小倉牝馬S（G3）</a></td><td>小倉11R</td><td>◎17 ジョスラン</td><td>◎1着<br><small>1着 17 ジョスラン</small></td><td><span class="badge badge-success">+¥7,630</span> <small>試算</small></td></tr><tr><td>2026-01-18</td><td><a href="races/202606010711.html">京成杯（G3）</a></td><td>中山11R</td><td>◎10 ジーネキング</td><td>◎10着<br><small>1着 4 グリーンエナジー</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-01-12</td><td><a href="races/202608010511.html">シンザン記念（G3）</a></td><td>京都11R</td><td>◎13 モノポリオ</td><td>◎5着<br><small>1着 3 サンダーストラック</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-01-11</td><td><a href="races/202606010411.html">フェアリーＳ（G3）</a></td><td>中山11R</td><td>◎9 サンアントワーヌ</td><td>◎5着<br><small>1着 15 ブラックチャリス</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr><tr><td>2026-01-04</td><td><a href="races/202606010111.html">中山金杯（G3）</a></td><td>中山11R</td><td>◎2 アンゴラブラック</td><td>◎2着<br><small>1着 11 カラマティアノス</small></td><td><span class="badge badge-success">+¥4,460</span> <small>試算</small></td></tr><tr><td>2026-01-04</td><td><a href="races/202608010111.html">京都金杯（G3）</a></td><td>京都11R</td><td>◎1 ランスオブカオス</td><td>◎5着<br><small>1着 15 ブエナオンダ</small></td><td><span class="badge badge-danger">−¥1,500</span> <small>試算</small></td></tr></tbody></table></div>
+
+</main>
+
+<script>
+  (function() {
+    const root = document.documentElement;
+    const KEY = 'html-docs-theme';
+    const saved = localStorage.getItem(KEY);
+    if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+
+    const btn = document.querySelector('.theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const current = root.getAttribute('data-theme');
+      const isDark = current === 'dark' || (current === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      const next = isDark ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem(KEY, next);
+    });
+  })();
+
+  document.querySelectorAll('pre.copyable').forEach(pre => {
+    if (pre.parentElement.classList.contains('copyable-wrap')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'copyable-wrap';
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'クリップボードにコピー');
+    btn.textContent = 'コピー';
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent.trim());
+        btn.textContent = '✓ コピー済み';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'コピー';
+          btn.classList.remove('copied');
+        }, 1500);
+      } catch (e) {
+        btn.textContent = '失敗';
+      }
+    });
+    wrap.appendChild(btn);
+  });
+
+  document.querySelectorAll('.tabs').forEach(tabs => {
+    const buttons = tabs.querySelectorAll('button[role="tab"]');
+    const container = tabs.closest('.tabs-container') || tabs.parentElement;
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.setAttribute('aria-selected', 'false'));
+        btn.setAttribute('aria-selected', 'true');
+        const targetId = btn.getAttribute('aria-controls');
+        container.querySelectorAll('.tab-panel').forEach(p => {
+          p.hidden = (p.id !== targetId);
+        });
+      });
+    });
+  });
+</script>
+</body>
+</html>

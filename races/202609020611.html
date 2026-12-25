@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="ja" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="桜花賞（G1） 2026-04-12 の予想と振り返り">
+<title>桜花賞（G1）</title>
+<style>
+  /* ====== Design tokens (Linear/Vercel-inspired) ====== */
+  :root {
+    color-scheme: light dark;
+
+    --bg: #fafafa;
+    --bg-elevated: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f4f4f5;
+    --surface-3: #ececef;
+    --surface-hover: #f0f0f2;
+
+    --text: #09090b;
+    --text-2: #3f3f46;
+    --text-muted: #71717a;
+    --text-faint: #a1a1aa;
+
+    --border: #e4e4e7;
+    --border-strong: #d4d4d8;
+    --border-faint: #f0f0f2;
+
+    --accent: #5b5bd6;
+    --accent-hover: #4f4fb0;
+    --accent-soft: #ebebfa;
+    --accent-ring: rgba(91, 91, 214, .35);
+
+    --success: #16a34a;
+    --success-soft: #dcfce7;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --mark: #ca8a04;
+    --mark-soft: #fef9c3;
+
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --radius-pill: 999px;
+
+    --shadow-xs: 0 1px 0 rgba(9, 9, 11, .04);
+    --shadow-sm: 0 1px 2px rgba(9, 9, 11, .06), 0 1px 1px rgba(9, 9, 11, .04);
+    --shadow: 0 2px 4px rgba(9, 9, 11, .04), 0 4px 12px rgba(9, 9, 11, .06);
+    --shadow-glow: 0 0 0 4px var(--accent-ring);
+
+    --maxw: 1200px;
+    --maxw-wide: 1400px;
+    --maxw-prose: 72ch;
+
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    --dur: 160ms;
+
+    --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] {
+      --bg: #0a0a0a;
+      --bg-elevated: #111113;
+      --surface: #111113;
+      --surface-2: #18181b;
+      --surface-3: #1f1f23;
+      --surface-hover: #1a1a1d;
+
+      --text: #fafafa;
+      --text-2: #d4d4d8;
+      --text-muted: #a1a1aa;
+      --text-faint: #71717a;
+
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --border-faint: #1f1f23;
+
+      --accent: #8b8bff;
+      --accent-hover: #a5a5ff;
+      --accent-soft: #1c1c4a;
+      --accent-ring: rgba(139, 139, 255, .3);
+
+      --success: #4ade80;
+      --success-soft: #052e16;
+      --warn: #fbbf24;
+      --warn-soft: #422006;
+      --danger: #f87171;
+      --danger-soft: #450a0a;
+      --mark: #facc15;
+      --mark-soft: #422006;
+
+      --shadow-xs: 0 1px 0 rgba(0, 0, 0, .3);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3), 0 1px 1px rgba(0, 0, 0, .2);
+      --shadow: 0 2px 4px rgba(0, 0, 0, .25), 0 4px 12px rgba(0, 0, 0, .35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0a0a0a;
+    --bg-elevated: #111113;
+    --surface: #111113;
+    --surface-2: #18181b;
+    --surface-3: #1f1f23;
+    --surface-hover: #1a1a1d;
+
+    --text: #fafafa;
+    --text-2: #d4d4d8;
+    --text-muted: #a1a1aa;
+    --text-faint: #71717a;
+
+    --border: #27272a;
+    --border-strong: #3f3f46;
+    --border-faint: #1f1f23;
+
+    --accent: #8b8bff;
+    --accent-hover: #a5a5ff;
+    --accent-soft: #1c1c4a;
+    --accent-ring: rgba(139, 139, 255, .3);
+
+    --success: #4ade80;
+    --success-soft: #052e16;
+    --warn: #fbbf24;
+    --warn-soft: #422006;
+    --danger: #f87171;
+    --danger-soft: #450a0a;
+    --mark: #facc15;
+    --mark-soft: #422006;
+
+    --shadow-xs: 0 1px 0 rgba(0, 0, 0, .3);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3), 0 1px 1px rgba(0, 0, 0, .2);
+    --shadow: 0 2px 4px rgba(0, 0, 0, .25), 0 4px 12px rgba(0, 0, 0, .35);
+  }
+
+  /* ====== Reset & base ====== */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.6;
+    font-size: 15px;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    min-height: 100vh;
+  }
+
+  /* ====== Layout ====== */
+  main {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 72px 56px 128px;
+  }
+  main.wide { max-width: var(--maxw-wide); }
+  /* PC 本文 (h2/h3/p/ul/ol) は読みやすい幅 (72ch) で左寄せ、
+     データ系 (.card/.grid/.table-wrap/.callout/.tabs-container/details) は full-width */
+  main > h1,
+  main > header.doc-head,
+  main > h2,
+  main > h3,
+  main > h4,
+  main > p,
+  main > ul,
+  main > ol,
+  main > hr {
+    max-width: var(--maxw-prose);
+  }
+  @media (max-width: 1024px) {
+    main { padding: 56px 32px 96px; }
+    main > h1, main > header.doc-head, main > h2, main > h3,
+    main > h4, main > p, main > ul, main > ol, main > hr {
+      max-width: none;
+    }
+  }
+  @media (max-width: 640px) {
+    main { padding: 40px 20px 80px; }
+    body { font-size: 14.5px; }
+  }
+
+  /* ====== Typography ====== */
+  h1, h2, h3, h4 {
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  h1 {
+    font-size: clamp(1.875rem, 4vw, 2.375rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin: 0 0 4px;
+  }
+  h2 {
+    font-size: 1.375rem;
+    margin: 56px 0 16px;
+    padding-bottom: 0;
+    position: relative;
+  }
+  h2::before {
+    content: "";
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 2px;
+    margin-bottom: 14px;
+    opacity: .9;
+  }
+  h3 {
+    font-size: 1.0625rem;
+    margin: 24px 0 8px;
+  }
+  h4 {
+    font-size: 0.8125rem;
+    margin: 16px 0 8px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+  }
+  p { margin: 0 0 14px; color: var(--text-2); }
+  p strong { color: var(--text); font-weight: 600; }
+  ul, ol { color: var(--text-2); padding-left: 1.5em; }
+  ul li, ol li { margin: 4px 0; }
+  ul li strong, ol li strong { color: var(--text); font-weight: 600; }
+  a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  a:hover {
+    color: var(--accent-hover);
+    border-bottom-color: var(--accent);
+  }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 1px 6px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--border-faint);
+    font-variant-ligatures: none;
+  }
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px 0;
+  }
+  strong { color: var(--text); font-weight: 600; }
+
+  /* ====== Header / meta ====== */
+  header.doc-head {
+    margin-bottom: 48px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  header.doc-head .subtitle {
+    color: var(--text-muted);
+    font-size: 1rem;
+    margin-top: 8px;
+    font-weight: 400;
+  }
+  header.doc-head .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    margin-top: 20px;
+  }
+  header.doc-head .meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-faint);
+    border-radius: var(--radius-pill);
+    font-variant-numeric: tabular-nums;
+  }
+  header.doc-head .meta code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* ====== Card ====== */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin: 16px 0;
+    transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+  }
+  .card:hover { border-color: var(--border-strong); }
+  .card.compact { padding: 16px 18px; }
+  .card > :first-child { margin-top: 0; }
+  .card > :last-child { margin-bottom: 0; }
+
+  .card.stat {
+    text-align: left;
+    padding: 20px 22px;
+  }
+  .card.stat .value {
+    font-size: 1.875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+  .card.stat .label {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+  .card.stat .delta {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .card.stat .delta.plus { color: var(--success); }
+  .card.stat .delta.minus { color: var(--danger); }
+  .card.stat.danger .value { color: var(--danger); }
+  .card.stat.success .value { color: var(--success); }
+
+  /* ====== Grid ====== */
+  .grid { display: grid; gap: 12px; }
+  .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 900px) {
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* ====== Badge ====== */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.5;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border-faint);
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+  }
+  .badge-honmei  { background: var(--danger-soft);  color: var(--danger);  border-color: color-mix(in srgb, var(--danger) 25%, transparent); }
+  .badge-taikou  { background: var(--accent-soft);  color: var(--accent);  border-color: color-mix(in srgb, var(--accent) 25%, transparent); }
+  .badge-tanaana { background: var(--mark-soft);    color: var(--warn);    border-color: color-mix(in srgb, var(--warn) 25%, transparent); }
+  .badge-renka   { background: var(--success-soft); color: var(--success); border-color: color-mix(in srgb, var(--success) 25%, transparent); }
+  .badge-osae    { background: var(--success-soft); color: var(--success); border-color: color-mix(in srgb, var(--success) 25%, transparent); opacity: 0.85; }
+  .badge-ana     { background: var(--mark-soft);    color: var(--warn);    border-color: color-mix(in srgb, var(--warn) 25%, transparent); }
+  .badge-keshi   { background: var(--surface-2);    color: var(--text-muted); border-color: var(--border); }
+  .badge-mu      { background: var(--surface-2);    color: var(--text-muted); border-color: var(--border); }
+  .badge-info    { background: var(--accent-soft);  color: var(--accent);  border-color: color-mix(in srgb, var(--accent) 25%, transparent); }
+  .badge-warn    { background: var(--warn-soft);    color: var(--warn);    border-color: color-mix(in srgb, var(--warn) 25%, transparent); }
+  .badge-success { background: var(--success-soft); color: var(--success); border-color: color-mix(in srgb, var(--success) 25%, transparent); }
+  .badge-danger  { background: var(--danger-soft);  color: var(--danger);  border-color: color-mix(in srgb, var(--danger) 25%, transparent); }
+  .mark-icon { font-size: 1em; line-height: 1; }
+
+  /* ====== Table ====== */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 16px 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  th, td {
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-faint);
+    color: var(--text-2);
+  }
+  th {
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  tbody tr { transition: background var(--dur) var(--ease); }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--surface-hover); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+  td strong { color: var(--text); }
+
+  tr.highlight-1 td { background: color-mix(in srgb, var(--danger-soft) 70%, transparent); }
+  tr.highlight-1:hover td { background: color-mix(in srgb, var(--danger-soft) 90%, transparent); }
+  tr.highlight-2 td { background: color-mix(in srgb, var(--accent-soft) 70%, transparent); }
+  tr.highlight-2:hover td { background: color-mix(in srgb, var(--accent-soft) 90%, transparent); }
+  tr.highlight-3 td { background: color-mix(in srgb, var(--mark-soft) 60%, transparent); }
+  tr.highlight-3:hover td { background: color-mix(in srgb, var(--mark-soft) 80%, transparent); }
+
+  /* ====== Callouts ====== */
+  .callout {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 14px 18px;
+    margin: 16px 0;
+    border-radius: var(--radius);
+  }
+  .callout-warn    { border-left-color: var(--warn);    background: color-mix(in srgb, var(--warn-soft) 30%, var(--surface)); }
+  .callout-danger  { border-left-color: var(--danger);  background: color-mix(in srgb, var(--danger-soft) 30%, var(--surface)); }
+  .callout-success { border-left-color: var(--success); background: color-mix(in srgb, var(--success-soft) 30%, var(--surface)); }
+  .callout > :first-child { margin-top: 0; }
+  .callout > :last-child { margin-bottom: 0; }
+  .callout strong { color: var(--text); }
+
+  /* ====== Details / collapsible ====== */
+  details {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0;
+    margin: 10px 0;
+    background: var(--surface);
+    transition: border-color var(--dur) var(--ease);
+  }
+  details:hover { border-color: var(--border-strong); }
+  details > summary {
+    padding: 12px 16px;
+    cursor: pointer;
+    font-weight: 500;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    user-select: none;
+    color: var(--text);
+    font-size: 0.9375rem;
+  }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid var(--text-muted);
+    border-bottom: 1.5px solid var(--text-muted);
+    transform: rotate(-45deg);
+    transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    flex: 0 0 auto;
+    margin-left: 2px;
+  }
+  details[open] > summary::before { transform: rotate(45deg); }
+  details > summary:hover { background: var(--surface-hover); }
+  details > summary:hover::before { border-color: var(--text); }
+  details > .details-body {
+    padding: 6px 18px 18px;
+    border-top: 1px solid var(--border-faint);
+    margin-top: 4px;
+  }
+
+  /* ====== Tabs ====== */
+  .tabs-container { margin: 16px 0; }
+  .tabs {
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tabs::-webkit-scrollbar { height: 0; }
+  .tabs button {
+    background: transparent;
+    border: none;
+    padding: 10px 14px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color var(--dur) var(--ease), border-bottom-color var(--dur) var(--ease);
+    white-space: nowrap;
+    font-weight: 500;
+    min-height: 44px;
+  }
+  .tabs button:hover { color: var(--text); }
+  .tabs button[aria-selected="true"] {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+  }
+  .tab-panel { padding: 20px 0 4px; }
+  .tab-panel[hidden] { display: none; }
+  .tab-panel > :first-child { margin-top: 0; }
+
+  /* ====== Copyable ====== */
+  .copyable-wrap { position: relative; margin: 14px 0; }
+  .copyable {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.65;
+    overflow-x: auto;
+    margin: 0;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-variant-ligatures: none;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px 10px;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    backdrop-filter: blur(4px);
+  }
+  .copyable-wrap:hover .copy-btn,
+  .copy-btn:focus-visible { opacity: 1; }
+  .copy-btn:hover { color: var(--text); border-color: var(--border-strong); }
+  .copy-btn.copied { color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, var(--border)); }
+  @media (hover: none) {
+    .copy-btn { opacity: 1; }
+  }
+
+  /* ====== Confidence bar ====== */
+  .bar {
+    display: inline-block;
+    width: 100px;
+    height: 6px;
+    background: var(--surface-2);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    vertical-align: middle;
+    margin-left: 8px;
+    border: 1px solid var(--border-faint);
+  }
+  .bar > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    border-radius: var(--radius-pill);
+    transition: width 400ms var(--ease);
+  }
+
+  /* ====== Utilities ====== */
+  .muted { color: var(--text-muted); }
+  .small { font-size: 0.8125rem; }
+  .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
+  .right { text-align: right; }
+  .center { text-align: center; }
+  .stack > * + * { margin-top: 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  /* ====== Focus ====== */
+  :focus { outline: none; }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+  button:focus-visible,
+  a:focus-visible,
+  summary:focus-visible {
+    box-shadow: var(--shadow-glow);
+    outline: none;
+  }
+
+  /* ====== Theme toggle ====== */
+  .theme-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 100;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+    backdrop-filter: blur(6px);
+  }
+  .theme-toggle:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background: var(--surface);
+  }
+  .theme-toggle svg { width: 16px; height: 16px; }
+  .theme-toggle .sun { display: none; }
+  .theme-toggle .moon { display: inline-block; }
+  :root[data-theme="dark"] .theme-toggle .sun { display: inline-block; }
+  :root[data-theme="dark"] .theme-toggle .moon { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] .theme-toggle .sun { display: inline-block; }
+    :root[data-theme="auto"] .theme-toggle .moon { display: none; }
+  }
+  @media (max-width: 640px) {
+    .theme-toggle { top: 12px; right: 12px; width: 40px; height: 40px; }
+  }
+
+  /* ====== Reduced motion ====== */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* ====== Selection ====== */
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 25%, transparent);
+    color: var(--text);
+  }
+
+  /* ====== Print ====== */
+  @media print {
+    :root, :root[data-theme="dark"] {
+      --bg: #fff; --bg-elevated: #fff;
+      --surface: #fff; --surface-2: #f7f7f8; --surface-3: #efeff1; --surface-hover: #f7f7f8;
+      --text: #000; --text-2: #1a1a1a; --text-muted: #555; --text-faint: #777;
+      --border: #d4d4d8; --border-strong: #a1a1aa; --border-faint: #e4e4e7;
+      --shadow: none; --shadow-sm: none; --shadow-xs: none;
+    }
+    body { font-size: 10.5pt; background: #fff; }
+    main { padding: 0; max-width: none; }
+    .theme-toggle, .copy-btn { display: none !important; }
+    .tabs button[aria-selected="false"] { display: none; }
+    .tabs { border: none; }
+    details:not([open]) > summary + * { display: none; }
+    details, details[open] > summary { background: transparent; }
+    details > summary::before { display: none; }
+    details[open] > .details-body { display: block !important; }
+    .card, .callout, .table-wrap { break-inside: avoid; box-shadow: none; }
+    h2 { break-after: avoid; margin-top: 24pt; }
+    h2::before { display: none; }
+    a { color: #000; border-bottom: none; }
+    .badge { border-width: 1pt; }
+  }
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" type="button" aria-label="テーマを切り替え" title="テーマ切替">
+  <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+</button>
+
+<main>
+
+<header class="doc-head">
+  <h1>桜花賞（G1）</h1>
+  <div class="subtitle">2026-04-12 阪神11R 芝1600m</div>
+  <div class="meta"><span>📅 2026-04-12 15:40 発走</span><span>🏇 阪神11R 芝1600m 18頭</span><span>📝 race_id <code>202609020611</code></span></div>
+</header>
+
+<p><a href="../index.html">← 一覧へ戻る</a></p>
+<h2>収支</h2><div class="table-wrap"><table><thead><tr><th>買い方</th><th>種別</th><th>投資</th><th>払戻</th><th>収支</th></tr></thead><tbody><tr><td>単勝◎+3連複</td><td>試算</td><td>¥1,500</td><td>¥29,040</td><td><span class="badge badge-success">+¥27,540</span></td></tr></tbody></table></div>
+<div class="tabs-container"><div class="tabs" role="tablist" aria-label="予想と振り返り"><button role="tab" aria-controls="prediction" aria-selected="true">予想</button><button role="tab" aria-controls="retrospective" aria-selected="false">振り返り</button></div><div class="tab-panel" id="prediction"><blockquote>
+<p>race_id: <code>202609020611</code> / 事後タイムマシン予想 / <strong>balance.json 未更新</strong></p>
+</blockquote>
+<h2>レース概要</h2>
+<p>芝1600m / 良/晴 / 18頭・3歳牝馬 / G1（牝馬クラシック第1弾）</p>
+<h2>展開予想</h2>
+<p><strong>逃げ</strong>: 8ロンギングセリーヌ（フラワーC 2着 1-1-1-1の単独逃げ）。<strong>先行</strong>: 6アイニードユー（Fレビュー3着 1-1）、9ルールザウェイヴ（アネモネS 2着 2-2-1）、12スウィートハピネス。<strong>差し</strong>: 15スターアニス（阪神JF 8-7）、7アランカール（チューリップ賞11-10）、14ドリームコア（クイーンC 2-3）。<strong>ハイペース→上がり勝負</strong>想定。</p>
+<h2>印</h2>
+<ul>
+<li>◎ <strong>本命</strong>: <strong>15番 スターアニス</strong>（松山）</li>
+<li>○ <strong>対抗</strong>: <strong>7番 アランカール</strong>（武豊）</li>
+<li>▲ <strong>単穴</strong>: <strong>14番 ドリームコア</strong>（ルメール）</li>
+<li>△ <strong>連下</strong>: <strong>5番 ギャラボーグ</strong>（西村淳）, <strong>11番 ジッピーチューン</strong>（北村友）</li>
+<li>△ <strong>押え</strong>: <strong>1番 フェスティバルヒル</strong>（坂井）</li>
+<li>★ <strong>穴</strong>: <strong>17番 ブラックチャリス</strong>（津村）</li>
+</ul>
+<h2>各印の根拠</h2>
+<h3>◎ 15 スターアニス</h3>
+<ul>
+<li><strong>阪神JF 1着</strong>（GI 2025/12/14 阪神芝1600・松山 着差-0.2で勝利）！<strong>同コース・同距離G1勝ち馬</strong></li>
+<li>中京2歳S 2着（GIII 中京1400 1人気）、小倉2歳1着</li>
+<li>松山弘平J 4走連続継続騎乗、高野厩舎、馬体重 480(+2)</li>
+<li><strong>中山記念学び2「同距離G1勝ち最強根拠」厳格適用</strong></li>
+</ul>
+<h3>○ 7 アランカール</h3>
+<ul>
+<li><strong>チューリップ賞 3着</strong>（GII 2026/03/01 阪神1600 1人気・武豊 着差0.1）！前哨戦好走</li>
+<li>阪神JF 5着（GI 同コース 1人気・北村友 0.5差）</li>
+<li>野路菊S 1着（OP 阪神1600）</li>
+<li>武豊継続、牝馬55kg、馬体重 430(-2)</li>
+</ul>
+<h3>▲ 14 ドリームコア</h3>
+<ul>
+<li><strong>クイーンC 1着</strong>（GIII 2026/02/14 東京芝1600・ルメール・着差-0.3・上がり33.8）！直近GIII勝ち</li>
+<li>ベゴニア賞 1着（1勝 東京1600・レーン）、サフラン賞 3着</li>
+<li>ルメール継続騎乗、馬体重 502(0) 大柄安定</li>
+</ul>
+<h3>△ 5 ギャラボーグ</h3>
+<ul>
+<li><strong>阪神JF 2着</strong>（GI 2025/12/14 同コース 4人気・着差-0.2 vs スターアニス）！同舞台G1連対</li>
+<li>クイーンC 9着の前走凡走、西村淳への乗り替わり弱化、馬体重 490(-10) ← 注意</li>
+</ul>
+<h3>△ 11 ジッピーチューン</h3>
+<ul>
+<li><strong>クイーンC 2着</strong>（GIII 2026/02/14 東京1600 11人気・着差-0.3）</li>
+<li>2歳未勝利1着、北村友継続、馬体重 422(-6)</li>
+</ul>
+<h3>△ 1 フェスティバルヒル</h3>
+<ul>
+<li><strong>ファンタジーS 1着</strong>（GIII 2025/11/01 京都1400・C.デム 着差0.0）！</li>
+<li>新潟2歳S 3着、坂井J起用、馬体重 448(0)</li>
+</ul>
+<h3>★ 17 ブラックチャリス</h3>
+<ul>
+<li><strong>フェアリーS 1着</strong>（GIII 2026/01/11 中山1600・津村 着差0.0）！直近GIII勝ち</li>
+<li>ファンタジS 4着、函館2歳S 2着、津村継続</li>
+</ul>
+<h2>主な対抗馬の不安要素</h2>
+<ul>
+<li>4 エレガンスアスク（岩田望）: 馬体重 <strong>424(-8kg)</strong> 大幅減量、未勝利1着のみ。消寄り△</li>
+<li>8 ロンギングセリーヌ: フラワーC 2着の逃げ馬、距離1800→1600短縮で適性?。消寄り△</li>
+<li>9 ルールザウェイヴ（原）: アネモネS 2着、馬体重422、原J弱化。消寄り△</li>
+<li>10 ナムラコスモス: チューリップ賞 2着の上昇株。消寄り△</li>
+<li>16 ショウナンカリス: 阪神JF 7着・ファンタジS 2着、馬体重420。消寄り△</li>
+<li>18 プレセピオ: Fレビュー 5着、上昇株。消寄り△</li>
+</ul>
+<h2>買い目（仮想予算 ¥1,950）</h2>
+<ul>
+<li>単複 15 = ¥200</li>
+<li>馬連 15-7 ¥200 / 15-14 ¥150 / 15-5 ¥100 / 15-11 ¥100 = ¥550</li>
+<li>ワイド 15-7 ¥150 / 15-14 ¥150 / 7-14 ¥100 / 15-5 ¥100 = ¥500</li>
+<li>3連複 15軸 → 7,14 → 7,14,5,11,1,17 = 7点 ¥700</li>
+</ul>
+<p>合計 ¥1,950</p>
+<h2>ランキング</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>順位</th>
+<th>印</th>
+<th>馬</th>
+<th>評価</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>◎</td>
+<td>15 スターアニス</td>
+<td>A+</td>
+</tr>
+<tr>
+<td>2</td>
+<td>○</td>
+<td>7 アランカール</td>
+<td>A</td>
+</tr>
+<tr>
+<td>3</td>
+<td>▲</td>
+<td>14 ドリームコア</td>
+<td>A-</td>
+</tr>
+<tr>
+<td>4</td>
+<td>△</td>
+<td>5 ギャラボーグ</td>
+<td>B+</td>
+</tr>
+<tr>
+<td>5</td>
+<td>△</td>
+<td>11 ジッピーチューン</td>
+<td>B+</td>
+</tr>
+<tr>
+<td>6</td>
+<td>△</td>
+<td>1 フェスティバルヒル</td>
+<td>B</td>
+</tr>
+<tr>
+<td>7</td>
+<td>★</td>
+<td>17 ブラックチャリス</td>
+<td>B-</td>
+</tr>
+</tbody>
+</table></div>
+<h2>自己採点</h2>
+<ul>
+<li>本命: 高（阪神JF同コースG1勝ち = 最強根拠）</li>
+<li>波乱: 中（牝馬3歳G1は荒れる傾向、高松宮記念学び2適用で大穴に注意）</li>
+</ul>
+<h2>メモ</h2>
+<ul>
+<li>中山記念学び2「同距離G1勝ち最強」厳格適用、スターアニス◎。</li>
+<li>高松宮記念学び2「大穴を3連複3列目」適用、17 ブラックチャリス（GIII 1着の伏兵）を組み込み。</li>
+<li>阪神大賞典学び2「武豊継続騎乗」も評価点（アランカール）。</li>
+</ul>
+</div><div class="tab-panel" id="retrospective" hidden><blockquote>
+<p>race_id: <code>202609020611</code></p>
+</blockquote>
+<h2>結果</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>着</th>
+<th>馬番</th>
+<th>馬名</th>
+<th>騎手</th>
+<th>タイム</th>
+<th>上がり</th>
+<th>通過</th>
+<th>人気</th>
+<th>オッズ</th>
+<th>馬体重</th>
+<th>印</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td>15</td>
+<td><strong>スターアニス</strong></td>
+<td>戸崎圭</td>
+<td>1:31.5</td>
+<td>33.7</td>
+<td>9-9</td>
+<td><strong>1人気</strong></td>
+<td>2.9</td>
+<td>480(+2)</td>
+<td>◎</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>5</td>
+<td><strong>ギャラボーグ</strong></td>
+<td>武藤</td>
+<td>1:31.9</td>
+<td>34.4</td>
+<td>5-4</td>
+<td>5人気</td>
+<td>14.1</td>
+<td>490(-10)</td>
+<td>△連下</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>11</td>
+<td><strong>ジッピーチューン</strong></td>
+<td>武藤友規</td>
+<td>1:32.0</td>
+<td>33.7</td>
+<td>17-17</td>
+<td><strong>12人気</strong></td>
+<td>79.3</td>
+<td>422(-6)</td>
+<td>△連下</td>
+</tr>
+<tr>
+<td>4</td>
+<td>6</td>
+<td>アイニードユー</td>
+<td>横山典</td>
+<td>1:32.1</td>
+<td>34.7</td>
+<td>4-4</td>
+<td>13人気</td>
+<td>92.1</td>
+<td>458(-2)</td>
+<td>消寄り△</td>
+</tr>
+<tr>
+<td>5</td>
+<td>7</td>
+<td>アランカール</td>
+<td>武豊</td>
+<td>1:32.1</td>
+<td>33.8</td>
+<td>17-17</td>
+<td>4人気</td>
+<td>8.1</td>
+<td>430(-2)</td>
+<td><strong>○ 対抗</strong></td>
+</tr>
+<tr>
+<td>9</td>
+<td>14</td>
+<td>ドリームコア</td>
+<td>ルメール</td>
+<td>1:32.3</td>
+<td>34.4</td>
+<td>11-11</td>
+<td>3人気</td>
+<td>3.1</td>
+<td>502(0)</td>
+<td><strong>▲ 単穴</strong></td>
+</tr>
+<tr>
+<td>11</td>
+<td>13</td>
+<td>リリージョワ</td>
+<td>浜中</td>
+<td>1:32.6</td>
+<td>34.4</td>
+<td>16-16</td>
+<td>3人気</td>
+<td>7.4</td>
+<td>456(+6)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<h2>払戻</h2>
+<ul>
+<li>単勝15: ¥290 / 複勝15/5/11: ¥140/¥340/<strong>¥1,060</strong></li>
+<li>馬連5-15: ¥1,570 / 馬単15→5: ¥2,280</li>
+<li>ワイド 5-15 ¥560 / 11-15 ¥2,820 / 5-11 ¥7,690</li>
+<li><strong>3連複 5-11-15: ¥27,590（82人気の大穴）</strong></li>
+<li>3連単 15→5→11: ¥82,710</li>
+</ul>
+<h2>自己評価</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>印</th>
+<th>馬</th>
+<th>着</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>◎</td>
+<td>15 スターアニス</td>
+<td><strong>1着</strong></td>
+<td>◎ 阪神JF G1勝ち（同コース）最強根拠が機能</td>
+</tr>
+<tr>
+<td>○</td>
+<td>7 アランカール</td>
+<td>5着</td>
+<td>× チューリップ賞3着でもG1壁</td>
+</tr>
+<tr>
+<td>▲</td>
+<td>14 ドリームコア</td>
+<td>9着</td>
+<td>× クイーンC GIII勝ちはG1で中堅止まり</td>
+</tr>
+<tr>
+<td>△</td>
+<td>5 ギャラボーグ</td>
+<td><strong>2着</strong></td>
+<td>◎ 阪神JF 2着の同舞台実績</td>
+</tr>
+<tr>
+<td>△</td>
+<td>11 ジッピーチューン</td>
+<td><strong>3着</strong></td>
+<td>◎ クイーンC 2着の上昇株（12人気の大穴的中）</td>
+</tr>
+<tr>
+<td>△</td>
+<td>1 フェスティバルヒル</td>
+<td>—</td>
+<td>×</td>
+</tr>
+<tr>
+<td>★</td>
+<td>17 ブラックチャリス</td>
+<td>15着</td>
+<td>×</td>
+</tr>
+</tbody>
+</table></div>
+<h2>買い目の収支</h2>
+<p><strong>当たり</strong>: 単勝15 ¥290 / 複勝15 ¥140 / 馬連15-5 ¥1,570 / ワイド15-5 ¥560 = <strong>¥2,560</strong><br />
+<strong>外れ</strong>: 馬連3点 ¥450 + ワイド3点 ¥400 + 3連複7点 ¥700 = -¥1,550</p>
+<p><strong>収支: +¥610 / 回収率 131.3%</strong></p>
+<p><strong>痛恨の取り逃し</strong>: 3連複5-11-15（¥27,590）は11番（△連下）を3連複2列目に含めず（私の3連複は「15軸→7,14」固定）、買い目から漏れていた。<strong>買い目に含めていれば +¥27,590 の超高配当</strong>。</p>
+<h2>良かった点</h2>
+<ol>
+<li><strong>◎スターアニス 1着的中</strong>: 阪神JF G1勝ち（同コース・同距離）の最強根拠が機能。1人気2.9倍。</li>
+<li><strong>△ギャラボーグ 2着</strong>: 前走凡走でも阪神JF 2着の同舞台実績を△連下評価。馬連15-5 ¥1,570 で本線回収。</li>
+<li><strong>△ジッピーチューン 3着</strong>: クイーンC 2着の11人気馬を△連下に置いた判断は正解（高松宮学び2「大穴を3列目」適用）。ただし3連複には絡めず。</li>
+</ol>
+<h2>反省点</h2>
+<h3>1. 3連複の組み立て方ミス（最大の反省）</h3>
+<ul>
+<li>3連複 15軸 → 7,14 → 7,14,5,11,1,17（7点）で、<strong>2列目固定が「7,14」のみ</strong>だったため、5番（2着）と11番（3着）を共に含む3連複「15-5-11」がなかった。</li>
+<li>もし**「15軸 → 5,7,11,14」のように2列目を広げていれば**、3連複5-11-15が的中（¥27,590・大穴）。</li>
+<li><strong>学び</strong>: 大穴狙いを意識した3連複の組み立ては、<strong>2列目を△連下まで広げる</strong>べき。「3列目に押え」だけでなく「2列目も連下まで」を新ルールに。</li>
+</ul>
+<h3>2. ▲ドリームコアの過大評価</h3>
+<ul>
+<li>クイーンC GIII 1着の上昇株を▲にしたが9着大敗。</li>
+<li><strong>「GIII勝ち馬がG1で連対するには、相手のレベル兼ね合いが重要」</strong>（大阪杯学び1の派生）。</li>
+<li>牝馬G1のメンバー層では、阪神JF実績馬2頭（スターアニス・ギャラボーグ）の方が信頼度高い。</li>
+</ul>
+<h2>学び（learnings.md 追加）</h2>
+<h3>学び1: 3連複の2列目は△連下まで広げる</h3>
+<ul>
+<li>観察: 桜花賞で△連下の11ジッピーチューン（12人気）が3着、△連下の5ギャラボーグが2着。3連複5-11-15（¥27,590）の組み合わせを買い目に含めていれば的中。私は「15軸→7,14（○▲固定）→3列目」の構成で、△連下を2列目に置かなかった。</li>
+<li>学び: <strong>大穴狙いの3連複は、2列目を△連下まで広げる</strong>。「15軸→○▲△連下→3列目」の構成。</li>
+</ul>
+<h3>学び2: GIII勝ち馬を3歳G1で▲評価するのは慎重に</h3>
+<ul>
+<li>観察: ▲ドリームコア（クイーンC GIII勝ち）が9着大敗。同舞台G1実績馬（スターアニス・ギャラボーグ）の方が信頼度高かった。</li>
+<li>学び: <strong>3歳G1（桜花賞・皐月賞・NHKマイル等）では、GIII勝ち馬よりも「2歳G1実績馬」「前哨G1/G2連対馬」を優先評価</strong>。大阪杯学び1「GII勝ちはG1で中堅止まり」の派生として、3歳G1ではより「同舞台G1実績」が重要。</li>
+</ul>
+</div></div>
+
+</main>
+
+<script>
+  (function() {
+    const root = document.documentElement;
+    const KEY = 'html-docs-theme';
+    const saved = localStorage.getItem(KEY);
+    if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+
+    const btn = document.querySelector('.theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const current = root.getAttribute('data-theme');
+      const isDark = current === 'dark' || (current === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      const next = isDark ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem(KEY, next);
+    });
+  })();
+
+  document.querySelectorAll('pre.copyable').forEach(pre => {
+    if (pre.parentElement.classList.contains('copyable-wrap')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'copyable-wrap';
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'クリップボードにコピー');
+    btn.textContent = 'コピー';
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent.trim());
+        btn.textContent = '✓ コピー済み';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'コピー';
+          btn.classList.remove('copied');
+        }, 1500);
+      } catch (e) {
+        btn.textContent = '失敗';
+      }
+    });
+    wrap.appendChild(btn);
+  });
+
+  document.querySelectorAll('.tabs').forEach(tabs => {
+    const buttons = tabs.querySelectorAll('button[role="tab"]');
+    const container = tabs.closest('.tabs-container') || tabs.parentElement;
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.setAttribute('aria-selected', 'false'));
+        btn.setAttribute('aria-selected', 'true');
+        const targetId = btn.getAttribute('aria-controls');
+        container.querySelectorAll('.tab-panel').forEach(p => {
+          p.hidden = (p.id !== targetId);
+        });
+      });
+    });
+  });
+</script>
+</body>
+</html>
